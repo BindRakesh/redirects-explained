@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redirects Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cinematic product-launch site, motion everywhere, but every animation teaches something
+   IDEA: the web as a live network — requests are glowing packets you fire, steer, break and fix
+   PICTURE: scroll-driven 3-act story (AEM works → page deleted → Akamai saves it) + a drawable redirect graph
+   COLOUR and TYPE: near-black ink, electric cyan for AEM, hot magenta for Akamai, acid green for success; Space Grotesk
+   LAYOUT: full-bleed hero canvas, pinned story, playground, 301/302 duel, launch checklist, bento rules */
+:root{color-scheme:dark;--bg:#05060a;--bg2:#0b0d16;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.1);--ink:#f4f6ff;--mut:#8b93b0;--cy:#3df2ff;--mg:#ff3d9a;--gr:#b6ff3d;--am:#ffb23d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip;cursor:default}
+.mono{font-family:"JetBrains Mono",monospace}
+h1,h2{font-weight:500;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5.5vw,76px);line-height:1}
+p{color:var(--mut);max-width:62ch;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px)}
+.grad{background:linear-gradient(90deg,var(--cy),var(--mg) 60%,var(--am));-webkit-background-clip:text;background-clip:text;color:transparent}
+#spot{position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(500px circle at var(--x,50%) var(--y,50%),rgba(61,242,255,.07),transparent 60%)}
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:2px;padding:6px;border-radius:99px;background:rgba(10,12,20,.6);backdrop-filter:blur(14px);border:1px solid var(--line);max-width:calc(100vw - 24px);overflow-x:auto}
+nav a{flex:none;color:var(--mut);text-decoration:none;font-size:14px;padding:8px 14px;border-radius:99px;transition:.25s}
+nav a:hover,nav a.on{color:#000;background:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+/* HERO */
+.hero{position:relative;height:100vh;min-height:620px;overflow:hidden;display:grid;place-items:center;text-align:center}
+#net{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;z-index:2;padding:0 16px;pointer-events:none}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--mut);margin-bottom:26px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--gr);box-shadow:0 0 12px var(--gr);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.3}}
+.hero h1{font-size:clamp(48px,10vw,150px);line-height:.92}
+.hero p{margin:26px auto 0;font-size:clamp(17px,1.6vw,21px)}
+.hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:2;color:var(--mut);font-size:14px;display:flex;gap:10px;align-items:center}
+.hint kbd{border:1px solid var(--line);border-radius:6px;padding:2px 8px;font:12px "JetBrains Mono"}
+#fired{position:absolute;top:84px;right:max(4vw,16px);z-index:2;font:13px "JetBrains Mono";color:var(--mut);text-align:right}
+#fired b{display:block;font-size:34px;color:var(--ink)}
+/* marquee */
+.mq{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:18px 0;background:var(--bg2)}
+.mq div{display:inline-flex;gap:48px;animation:mq 30s linear infinite;font:500 clamp(22px,3vw,36px) "Space Grotesk"}
+.mq span:nth-child(3n+1){color:var(--cy)}.mq span:nth-child(3n+2){color:var(--mg)}.mq span:nth-child(3n){-webkit-text-stroke:1px var(--mut);color:transparent}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* STORY */
+.story{position:relative;height:420vh}
+.stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:3vw;align-items:center;padding:80px max(4vw,16px) 30px;max-width:1400px;margin:0 auto}
+.acts{position:relative;min-height:320px}
+.act{position:absolute;inset:0;opacity:0;transform:translateY(30px);transition:opacity .5s,transform .5s}
+.act.on{opacity:1;transform:none}
+.act .n{font:700 14px "JetBrains Mono";letter-spacing:.05em;margin-bottom:14px;display:block}
+.act h3{font-size:clamp(28px,3.4vw,48px);line-height:1.02;margin:0 0 16px;font-weight:500;letter-spacing:-.02em}
+.prog{display:flex;gap:6px;margin-top:22px}.prog i{height:4px;flex:1;border-radius:4px;background:var(--line);overflow:hidden;position:relative}
+.prog i b{position:absolute;inset:0;width:0;background:var(--ink)}
+.stage{position:relative;aspect-ratio:1000/600;width:100%;border-radius:24px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.05),transparent 70%),var(--bg2);border:1px solid var(--line);overflow:hidden}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.st-status{position:absolute;left:18px;bottom:16px;font:700 15px "JetBrains Mono";padding:8px 14px;border-radius:10px;background:rgba(0,0,0,.5);border:1px solid var(--line);transition:.3s}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+/* generic section */
+section.band{padding:clamp(80px,10vw,150px) 0;position:relative}
+.eyebrow{font:700 13px "JetBrains Mono";color:var(--cy);margin-bottom:16px;display:block}
+.head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:44px}
+/* PLAYGROUND */
+.play{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.board{position:relative;border-radius:24px;border:1px solid var(--line);background:
+ radial-gradient(circle,rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/26px 26px,var(--bg2);aspect-ratio:6/5;overflow:hidden;touch-action:manipulation}
+.board svg{position:absolute;inset:0;width:100%;height:100%}
+.node circle.c{transition:stroke .2s,fill .2s}
+.node{cursor:pointer}
+.node:hover circle.c{stroke:#fff}
+.edge{cursor:pointer}
+.panel{border-radius:24px;border:1px solid var(--line);background:var(--card);padding:24px;display:flex;flex-direction:column;gap:18px}
+.panel h4{margin:0;font-size:14px;color:var(--mut);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:9px 14px;border-radius:99px;border:1px solid var(--line);font-size:14px;transition:.2s;min-height:40px}
+.chip:hover{border-color:#fff}.chip.on{background:var(--ink);color:#000}
+.chip.mg.on{background:var(--mg);color:#fff;border-color:var(--mg)}.chip.cy.on{background:var(--cy);color:#000;border-color:var(--cy)}
+.fire{position:relative;overflow:hidden;padding:16px 22px;border-radius:16px;font-weight:700;font-size:18px;color:#000;background:linear-gradient(90deg,var(--cy),var(--mg));transition:transform .2s}
+.fire:hover{transform:scale(1.02)}.fire:active{transform:scale(.98)}
+.fire::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);transform:translateX(-100%);animation:shine 2.6s infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.hops{font:700 clamp(48px,6vw,72px)/1 "JetBrains Mono";letter-spacing:-.04em}
+.verdict{border-radius:14px;padding:14px 16px;font-size:15px;border:1px solid var(--line);min-height:76px;color:var(--ink)}
+.tip{font-size:14px;color:var(--mut)}
+.err{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,0,10,.85);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.3s;text-align:center;padding:20px}
+.err.on{opacity:1;pointer-events:auto}
+.err b{font:700 clamp(18px,3vw,30px) "JetBrains Mono";color:var(--mg);display:block;margin-bottom:8px}
+/* DUEL */
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.dcard{position:relative;border-radius:24px;border:1px solid var(--line);background:var(--card);padding:28px;overflow:hidden;transform-style:preserve-3d;transition:transform .15s,border-color .3s;min-height:440px;display:flex;flex-direction:column}
+.dcard:hover{border-color:rgba(255,255,255,.3)}
+.dcard .code{font:700 clamp(90px,13vw,170px)/.85 "Space Grotesk";letter-spacing:-.06em}
+.dcard h3{font-size:26px;margin:12px 0 8px;font-weight:500}
+.mini{margin-top:auto;border-radius:14px;background:#000;border:1px solid var(--line);overflow:hidden}
+.mini .bar{display:flex;gap:6px;padding:9px 12px;background:#111;align-items:center}
+.mini .bar i{width:9px;height:9px;border-radius:50%;background:#333}
+.mini .addr{flex:1;margin-left:6px;font:13px "JetBrains Mono";background:#000;border-radius:7px;padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:color .3s}
+.mini .bd{padding:14px;font:13px/1.7 "JetBrains Mono";min-height:96px}
+.ld{height:2px;background:var(--line)}.ld i{display:block;height:100%;width:0}
+.play-btn{align-self:flex-start;margin-top:16px;padding:10px 18px;border-radius:99px;border:1px solid var(--line);font-size:15px;min-height:44px}
+.play-btn:hover{background:var(--ink);color:#000}
+/* LAUNCH */
+.launch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.flow{display:grid;gap:10px;counter-reset:f}
+.fstep{display:grid;grid-template-columns:52px minmax(0,1fr);gap:16px;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--card);opacity:0;transform:translateX(-30px);transition:.6s cubic-bezier(.2,.8,.2,1)}
+.fstep.in{opacity:1;transform:none}
+.fstep::before{counter-increment:f;content:"0" counter(f);font:700 22px "JetBrains Mono";color:var(--mg)}
+.fstep h4{margin:0 0 4px;font-size:18px;font-weight:500}.fstep p{font-size:15px}
+.ck{border-radius:24px;border:1px solid var(--line);background:var(--card);padding:26px;position:sticky;top:90px}
+.ring{width:150px;height:150px;margin:0 auto 18px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 34px "JetBrains Mono"}
+.ci{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;font-size:15px;transition:.2s;min-height:44px}
+.ci:hover{background:rgba(255,255,255,.05)}
+.ci .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--mut);flex:none;display:grid;place-items:center;transition:.25s}
+.ci.on .bx{background:var(--gr);border-color:var(--gr);transform:rotate(-8deg) scale(1.1)}
+.ci.on .bx::after{content:"";width:9px;height:5px;border-left:2px solid #000;border-bottom:2px solid #000;transform:rotate(-45deg) translate(1px,-1px)}
+.ci.on span{color:var(--mut);text-decoration:line-through}
+.submit{width:100%;margin-top:14px;padding:16px;border-radius:14px;font-weight:700;font-size:17px;background:#1a1d2a;color:var(--mut);transition:.4s;min-height:52px}
+.submit.ready{background:var(--gr);color:#000;box-shadow:0 0 40px rgba(182,255,61,.4)}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
+/* BENTO */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.bt{position:relative;border-radius:22px;border:1px solid var(--line);background:var(--card);padding:24px;overflow:hidden;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end}
+.bt::before{content:"";position:absolute;inset:0;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),var(--glow,rgba(182,255,61,.18)),transparent 60%);opacity:0;transition:opacity .3s}
+.bt:hover::before{opacity:1}
+.bt.no{--glow:rgba(255,61,154,.2)}
+.bt .ico{position:absolute;top:20px;left:24px;font:700 14px "JetBrains Mono";padding:4px 10px;border-radius:99px}
+.bt.yes .ico{background:rgba(182,255,61,.15);color:var(--gr)}.bt.no .ico{background:rgba(255,61,154,.15);color:var(--mg)}
+.bt h4{margin:0;font-size:19px;font-weight:500;line-height:1.25;position:relative}
+.bt.w2{grid-column:span 2}
+.bt .big{font:700 46px "JetBrains Mono";letter-spacing:-.04em;position:relative;margin-bottom:8px}
+footer{padding:50px 0;border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.rv{opacity:0;transform:translateY(40px);transition:1s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+@media(max-width:900px){.stick{grid-template-columns:minmax(0,1fr);align-content:center;gap:20px}.acts{min-height:230px}.play,.launch,.head{grid-template-columns:minmax(0,1fr)}.bento{grid-template-columns:repeat(2,minmax(0,1fr))}.ck{position:static}}
+@media(max-width:600px){.duel{grid-template-columns:minmax(0,1fr)}.bento{grid-template-columns:minmax(0,1fr)}.bt.w2{grid-column:auto}.act h3{font-size:26px}.act p{font-size:15px}#fired{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.fstep{opacity:1;transform:none}}
+</style></head><body>
+<div id="spot"></div><canvas id="confetti"></canvas>
+<nav id="nav"><a href="#top">Start</a><a href="#story">AEM vs Akamai</a><a href="#lab">Loop lab</a><a href="#duel">301 vs 302</a><a href="#launch">Request</a><a href="#rules">Rules</a></nav>
+
+<header class="hero" id="top">
+<canvas id="net" aria-label="Interactive network: click to fire redirect packets"></canvas>
+<div id="fired">requests fired<b id="fc">0</b></div>
+<div class="in">
+<div class="pill"><i></i>KM Team onboarding · Redirects</div>
+<h1><span id="dec">Old URL.</span><br><span class="grad">New home.</span></h1>
+<p>Every glowing dot is a request being redirected. Click anywhere to fire your own — then scroll to see where redirects live, how they break, and how to keep them alive.</p>
+</div>
+<div class="hint"><kbd>click</kbd> fire a request · <kbd>scroll</kbd> begin</div>
+</header>
+
+<div class="mq" aria-hidden="true"><div id="mqi"></div></div>
+
+<section class="story" id="story">
+<div class="stick">
+<div>
+<div class="acts">
+<div class="act on" data-a="0"><span class="n" style="color:var(--cy)">ACT I — AEM REDIRECT</span><h3>The redirect lives inside Page A.</h3><p>An author sets the target in Page A's <b>Page Properties → Advanced</b>. As long as Page A is on Publish, AEM reads it and sends the visitor on to Page B.</p></div>
+<div class="act" data-a="1"><span class="n" style="color:var(--mg)">ACT II — PAGE A IS DELETED</span><h3>Delete the page, lose the redirect.</h3><p>Deactivate or delete Page A and its Page Properties go with it. The request reaches AEM, finds nothing, and the visitor hits a <b>404</b>.</p></div>
+<div class="act" data-a="2"><span class="n" style="color:var(--gr)">ACT III — AKAMAI REDIRECT</span><h3>The edge catches it first.</h3><p>An Akamai rule sits <b>in front of AEM</b>. It answers <code class="mono">301 → Page B</code> before AEM is ever asked, so Page A can be gone and the redirect still works. That's why the Akamai redirect must be live <b>before</b> the page is removed.</p></div>
+</div>
+<div class="prog"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+</div>
+<div class="stage" id="stage">
+<svg viewBox="0 0 1000 600" id="ssvg">
+<defs>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="#3df2ff"/><stop offset="1" stop-color="#ff3d9a"/></linearGradient>
+</defs>
+<g stroke="rgba(255,255,255,.12)" stroke-width="2" fill="none" stroke-dasharray="6 8">
+<path id="p0" d="M150 300 L400 300"/>
+<path id="p1" d="M400 300 C500 300 540 190 650 190"/>
+<path id="p2" d="M650 190 C760 190 800 410 870 410"/>
+<path id="p3" d="M400 300 C540 300 640 480 870 410"/>
+</g>
+<!-- browser -->
+<g transform="translate(150 300)"><rect x="-70" y="-50" width="140" height="100" rx="14" fill="#11131d" stroke="rgba(255,255,255,.2)"/><rect x="-70" y="-50" width="140" height="22" rx="14" fill="#1a1d2a"/><circle cx="-54" cy="-39" r="4" fill="#ff5f57"/><circle cx="-41" cy="-39" r="4" fill="#febc2e"/><circle cx="-28" cy="-39" r="4" fill="#28c840"/><text y="8" text-anchor="middle" fill="#8b93b0" font-family="JetBrains Mono" font-size="12">/page-a.html</text><text y="80" text-anchor="middle" fill="#f4f6ff" font-size="18">Visitor</text></g>
+<!-- akamai -->
+<g transform="translate(400 300)" id="ak"><polygon points="0,-62 54,-31 54,31 0,62 -54,31 -54,-31" fill="#11131d" stroke="rgba(255,255,255,.2)" stroke-width="2" id="akp"/><text y="6" text-anchor="middle" fill="#f4f6ff" font-size="16">Akamai</text><text y="92" text-anchor="middle" fill="#8b93b0" font-size="15">edge</text>
+<g id="shield" opacity="0"><circle r="80" fill="none" stroke="#ff3d9a" stroke-width="3" filter="url(#glow)"/><text y="-90" text-anchor="middle" fill="#ff3d9a" font-family="JetBrains Mono" font-size="14" font-weight="700">rule: A → B · 301</text></g></g>
+<!-- page A -->
+<g transform="translate(650 190)" id="pa"><g id="paBody"><rect x="-62" y="-72" width="124" height="144" rx="12" fill="#11131d" stroke="#3df2ff" stroke-width="2"/><rect x="-46" y="-52" width="92" height="10" rx="5" fill="rgba(255,255,255,.15)"/><rect x="-46" y="-34" width="64" height="8" rx="4" fill="rgba(255,255,255,.1)"/><rect x="-46" y="0" width="92" height="40" rx="8" fill="rgba(61,242,255,.12)" stroke="rgba(61,242,255,.5)"/><text y="25" text-anchor="middle" fill="#3df2ff" font-family="JetBrains Mono" font-size="12">redirect → B</text></g>
+<g id="shards" opacity="0"></g>
+<text y="104" text-anchor="middle" fill="#f4f6ff" font-size="18" id="paL">Page A · AEM</text></g>
+<!-- page B -->
+<g transform="translate(870 410)" id="pb"><rect x="-62" y="-72" width="124" height="144" rx="12" fill="#11131d" stroke="#b6ff3d" stroke-width="2" id="pbr"/><rect x="-46" y="-52" width="92" height="10" rx="5" fill="rgba(255,255,255,.15)"/><rect x="-46" y="-30" width="92" height="50" rx="8" fill="rgba(182,255,61,.12)"/><text y="45" text-anchor="middle" fill="#b6ff3d" font-family="JetBrains Mono" font-size="13">200 OK</text><text y="104" text-anchor="middle" fill="#f4f6ff" font-size="18">Page B</text></g>
+<g id="x404" opacity="0" transform="translate(650 190)"><text y="10" text-anchor="middle" fill="#ff3d9a" font-family="JetBrains Mono" font-size="54" font-weight="700" filter="url(#glow)">404</text></g>
+<g id="pkts"></g>
+</svg>
+<div class="st-status mono" id="sts">→ GET /page-a.html</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="lab"><div class="wrap">
+<div class="head rv"><div><span class="eyebrow">LOOP LAB</span><h2>Draw redirects.<br><span class="grad">Break the internet.</span></h2></div>
+<p>Click one page, then another, to draw a redirect rule. Fire a request and watch it travel. A clean path lands in one hop; a chain takes detours; a loop spins until the browser gives up with <span class="mono" style="color:var(--mg)">ERR_TOO_MANY_REDIRECTS</span>. Click an arrow to delete it.</p></div>
+<div class="play rv">
+<div class="board" id="board"><svg viewBox="0 0 600 500" id="bsvg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<g id="edges"></g><path id="ghost" stroke="#fff" stroke-dasharray="5 6" stroke-width="2" fill="none" opacity="0"/><g id="nodes"></g><g id="bp"></g></svg>
+<div class="err" id="err"><div><b>ERR_TOO_MANY_REDIRECTS</b><p style="margin:0 auto 14px">This page isn't working — it redirected you too many times.</p><button class="chip on" id="errx">Fix the rules</button></div></div>
+</div>
+<div class="panel">
+<div><h4>Load a scenario</h4><div class="chips" id="pre" style="margin-top:8px"><button class="chip" data-p="clean">Clean A → C</button><button class="chip" data-p="chain">Chain</button><button class="chip" data-p="self">Self-redirect</button><button class="chip on" data-p="hidden">Hidden loop</button><button class="chip" data-p="empty">Blank</button></div></div>
+<div><h4>New rules are created in</h4><div class="chips" id="lay" style="margin-top:8px"><button class="chip cy" data-v="AEM">AEM</button><button class="chip mg on" data-v="Akamai">Akamai</button></div></div>
+<div style="display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h4>Hops</h4><div class="hops" id="hops">0</div></div><button class="fire" id="fireA">Fire request at A</button></div>
+<div class="verdict" id="lv">The "hidden loop": someone asked for A → B. Looks harmless. Fire it.</div>
+<div class="tip">Tip: click a node then click the same node again to create a self-redirect.</div>
+</div></div>
+</div></section>
+
+<section class="band" id="duel" style="background:var(--bg2)"><div class="wrap">
+<div class="head rv"><div><span class="eyebrow" style="color:var(--mg)">STATUS CODES</span><h2>Moving out,<br>or just <span class="grad">on holiday?</span></h2></div>
+<p>Both codes forward the browser. What changes is the promise: 301 says the old URL is gone for good, 302 says it will be back. Hover the cards and hit play.</p></div>
+<div class="duel rv">
+<div class="dcard" data-c="301"><div class="code grad">301</div><h3>Permanent redirect</h3><p>The old URL is permanently replaced and is no longer the primary location. Use it when a page has been replaced for good — the usual choice for us.</p>
+<div class="mini"><div class="bar"><i></i><i></i><i></i><div class="addr">example.com/old-model.html</div></div><div class="ld"><i style="background:var(--cy)"></i></div><div class="bd"></div></div><button class="play-btn">▶ Play 301</button></div>
+<div class="dcard" data-c="302"><div class="code" style="color:var(--am)">302</div><h3>Temporary redirect</h3><p>The resource has moved for now. The original URL is expected to become useful again, so it isn't a permanent replacement. Use only for temporary changes.</p>
+<div class="mini"><div class="bar"><i></i><i></i><i></i><div class="addr">example.com/old-model.html</div></div><div class="ld"><i style="background:var(--am)"></i></div><div class="bd"></div></div><button class="play-btn">▶ Play 302</button></div>
+</div></div></section>
+
+<section class="band" id="launch"><div class="wrap">
+<div class="head rv"><div><span class="eyebrow" style="color:var(--gr)">REQUESTING AN AKAMAI REDIRECT</span><h2>Six steps to<br><span class="grad">launch a rule.</span></h2></div>
+<p>You don't create production Akamai redirects yourself — they go through an MSM request with the current template <span class="mono" style="color:var(--cy)">Akamai_redirect_template_v3.1.xlsx</span>. Tick every check to unlock submit.</p></div>
+<div class="launch">
+<div class="flow">
+<div class="fstep"><div><h4>Download the latest template</h4><p>Always the current approved version — never an old local copy.</p></div></div>
+<div class="fstep"><div><h4>Fill every redirect row</h4><p>Rule name · Match / Source URL · Redirect / Target URL · Status code (e.g. 301).</p></div></div>
+<div class="fstep"><div><h4>Review the validations</h4><p>Read every warning. Ignore one only if it's a known, accepted exception.</p></div></div>
+<div class="fstep"><div><h4>Check each redirect</h4><p>Run the checklist on the right for every row — including the whole path, as in the Loop Lab.</p></div></div>
+<div class="fstep"><div><h4>Raise the MSM request</h4><p>Attach the final, validated Excel file.</p></div></div>
+<div class="fstep"><div><h4>Validate live</h4><p>After activation, open the source URL and confirm the expected target loads. Implemented ≠ done.</p></div></div>
+<div class="fstep" style="border-color:rgba(61,242,255,.3)"><div><h4 style="color:var(--cy)">Doing it in AEM instead?</h4><p>Source page → Page Properties → Advanced → target → Save → <b>Publish</b> → test the live URL.</p></div></div>
+</div>
+<div class="ck rv">
+<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="rgba(255,255,255,.08)" stroke-width="8" fill="none"/><circle id="rg" cx="50" cy="50" r="44" stroke="url(#rgg)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5" style="transition:stroke-dashoffset .5s"/><defs><linearGradient id="rgg"><stop offset="0" stop-color="#3df2ff"/><stop offset="1" stop-color="#b6ff3d"/></linearGradient></defs></svg><b id="rgt">0/8</b></div>
+<div id="cl"></div>
+<button class="submit" id="sub" disabled>Complete all checks</button>
+</div>
+</div></div></section>
+
+<section class="band" id="rules" style="background:var(--bg2)"><div class="wrap">
+<div class="head rv"><div><span class="eyebrow">THE RULEBOOK</span><h2>Do this.<br><span class="grad">Never that.</span></h2></div><p>Everything above, in one place.</p></div>
+<div class="bento rv" id="bento">
+<div class="bt yes w2"><span class="ico">DO</span><div class="big" style="color:var(--gr)">Akamai first.</div><h4>Create and verify the Akamai redirect before removing the AEM source page.</h4></div>
+<div class="bt no"><span class="ico">DON'T</span><div class="big" style="color:var(--mg)">A → A</div><h4>Never create a self-redirect.</h4></div>
+<div class="bt no"><span class="ico">DON'T</span><div class="big" style="color:var(--mg)">A→B→C→A</div><h4>No circular rules.</h4></div>
+<div class="bt yes"><span class="ico">DO</span><h4>Use 301 for permanent changes, 302 only for temporary ones.</h4></div>
+<div class="bt yes"><span class="ico">DO</span><div class="big" style="color:var(--gr)">A → C</div><h4>Prefer it over A → B → C when C is the final destination.</h4></div>
+<div class="bt no w2"><span class="ico">DON'T</span><h4>Add redirects blindly. Check whether the target already redirects, and check existing rules in both AEM and Akamai.</h4></div>
+<div class="bt yes"><span class="ico">DO</span><h4>Verify source and target URLs, and test after publishing or activation.</h4></div>
+<div class="bt yes"><span class="ico">DO</span><h4>Use the latest template and review its validations.</h4></div>
+<div class="bt no w2"><span class="ico">DON'T</span><h4>Submit an Akamai request with incomplete or unreviewed Excel input, or deliberately build redirect chains.</h4></div>
+</div></div></section>
+<footer><div class="wrap">KM Team · Redirect onboarding · Based on the team's redirect documentation. Example URLs are illustrative.</div></footer>
+
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],NS='http://www.w3.org/2000/svg';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+// spotlight
+addEventListener('pointermove',e=>{document.body.style.setProperty('--x',e.clientX+'px');document.body.style.setProperty('--y',e.clientY+'px')});
+// decrypt text
+(()=>{const d=$('#dec'),T=d.textContent,C='!<>-_\\/[]{}=+*^?#01';let f=0;const iv=setInterval(()=>{d.textContent=T.split('').map((c,i)=>i<f/3?c:c===' '?' ':C[Math.random()*C.length|0]).join('');if(++f>T.length*3)clearInterval(iv)},RM?1:40)})();
+// marquee
+const MQ=['301 Moved Permanently','AEM Page Properties','302 Found','Akamai edge','ERR_TOO_MANY_REDIRECTS','A → C, not A → B → C','MSM request','Validate live'];
+$('#mqi').innerHTML=[...MQ,...MQ].map(t=>`<span>${t}</span><span style="color:var(--mut)">✦</span>`).join('');
+// ---------- HERO network
+{const cv=$('#net'),cx=cv.getContext('2d');let W,H,dpr=Math.min(devicePixelRatio||1,2),pts=[],shots=[],fired=0;
+ function rs(){W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const n=Math.min(90,Math.floor(W*H/14000));pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}))}
+ const ro=new ResizeObserver(rs);ro.observe(cv);
+ let mx=-999,my=-999;cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+ function shoot(x,y){const a=pts[Math.random()*pts.length|0],b=pts[Math.random()*pts.length|0];const code=Math.random()<.75?'301':'302';
+  shots.push({x0:x,y0:y,x1:b.x,y1:b.y,cx:(x+b.x)/2+(Math.random()-.5)*300,cy:(y+b.y)/2-150,t:0,code,col:code==='301'?'#3df2ff':'#ffb23d',ring:0});$('#fc').textContent=++fired}
+ cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();for(let i=0;i<3;i++)shoot(e.clientX-r.left,e.clientY-r.top)});
+ let auto=0;
+ function fr(){cx.clearRect(0,0,W,H);
+  for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+   const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<120){p.x+=dx/d*1.2;p.y+=dy/d*1.2}}
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<130){cx.strokeStyle=`rgba(140,160,255,${(1-d/130)*.18})`;cx.lineWidth=1;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}}
+  for(const p of pts){cx.fillStyle='rgba(200,210,255,.5)';cx.beginPath();cx.arc(p.x,p.y,1.6,0,7);cx.fill()}
+  if(++auto%50===0&&pts.length){const p=pts[Math.random()*pts.length|0];shoot(p.x,p.y)}
+  shots=shots.filter(s=>s.t<1.25);
+  for(const s of shots){s.t+=.012;const t=Math.min(s.t,1),q=(a,b,c)=>(1-t)**2*a+2*(1-t)*t*b+t*t*c;
+   cx.strokeStyle=s.col+'55';cx.lineWidth=1.5;cx.setLineDash([4,6]);cx.beginPath();cx.moveTo(s.x0,s.y0);cx.quadraticCurveTo(s.cx,s.cy,s.x1,s.y1);cx.stroke();cx.setLineDash([]);
+   const x=q(s.x0,s.cx,s.x1),y=q(s.y0,s.cy,s.y1);
+   if(s.t<1){cx.shadowBlur=20;cx.shadowColor=s.col;cx.fillStyle=s.col;cx.beginPath();cx.arc(x,y,4.5,0,7);cx.fill();cx.shadowBlur=0;cx.font='700 11px JetBrains Mono';cx.fillText(s.code,x+8,y-8)}
+   else{const r=(s.t-1)*160;cx.strokeStyle=`rgba(182,255,61,${1-(s.t-1)*4})`;cx.lineWidth=2;cx.beginPath();cx.arc(s.x1,s.y1,r,0,7);cx.stroke()}}
+  RM||requestAnimationFrame(fr)}
+ fr()}
+// ---------- STORY
+{const story=$('#story'),acts=$$('.act'),bars=$$('.prog b'),pk=$('#pkts'),sts=$('#sts'),stage=$('#stage');
+ const P=i=>$('#p'+i);let act=-1,run=0;
+ // shards
+ for(let i=0;i<14;i++)el('rect',{x:-8,y:-8,width:16,height:16,rx:3,fill:i%2?'#3df2ff':'#ff3d9a',opacity:.8},$('#shards'));
+ function setAct(a){if(a===act)return;act=a;acts.forEach((x,i)=>x.classList.toggle('on',i===a));
+  const dead=a>=1;$('#paBody').style.transition='opacity .5s,transform .6s';$('#paBody').style.opacity=dead?.12:1;
+  $('#paL').textContent=dead?'Page A · deleted':'Page A · AEM';$('#paL').setAttribute('fill',dead?'#ff3d9a':'#f4f6ff');
+  $('#shards').setAttribute('opacity',dead?1:0);[...$('#shards').children].forEach((s,i)=>{const ang=i/14*6.28;s.style.transition='transform 1s cubic-bezier(.2,.8,.2,1)';s.style.transform=dead?`translate(${Math.cos(ang)*(70+i*6)}px,${Math.sin(ang)*(60+i*5)}px) rotate(${i*40}deg)`:'none'});
+  $('#shield').style.transition='opacity .5s';$('#shield').setAttribute('opacity',a===2?1:0);$('#akp').setAttribute('stroke',a===2?'#ff3d9a':'rgba(255,255,255,.2)');
+  $('#x404').setAttribute('opacity',0);loop(++run)}
+ async function travel(path,col,dur,id){const L=path.getTotalLength(),dots=[0,1,2,3,4].map(i=>el('circle',{r:9-i*1.5,fill:col,opacity:1-i*.18,filter:i?'':'url(#glow)'},pk));
+  const t0=performance.now();await new Promise(res=>{const f=n=>{if(id!==run){res();return}const t=Math.min((n-t0)/(RM?1:dur),1);
+   dots.forEach((d,i)=>{const p=path.getPointAtLength(Math.max(0,t-i*.03)*L);d.setAttribute('cx',p.x);d.setAttribute('cy',p.y)});t<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});dots.forEach(d=>d.remove())}
+ const S=(t,c)=>{sts.textContent=t;sts.style.color=c;sts.style.borderColor=c+'66'};
+ async function loop(id){while(id===run){$('#x404').setAttribute('opacity',0);$('#pbr').removeAttribute('filter');
+  S('→ GET /page-a.html','#f4f6ff');await travel(P(0),'#f4f6ff',900,id);if(id!==run)return;
+  if(act===2){S('Akamai: rule matched → 301 /page-b.html','#ff3d9a');await travel(P(3),'#ff3d9a',1300,id);if(id!==run)return;$('#pbr').setAttribute('filter','url(#glow)');S('← 200 OK · Page B (AEM Page A never asked)','#b6ff3d')}
+  else{S('Akamai: no rule → forward to AEM','#8b93b0');await travel(P(1),'#3df2ff',1000,id);if(id!==run)return;
+   if(act===0){S('Page A properties: redirect → B · 301','#3df2ff');await travel(P(2),'#3df2ff',1100,id);if(id!==run)return;$('#pbr').setAttribute('filter','url(#glow)');S('← 200 OK · Page B','#b6ff3d')}
+   else{$('#x404').setAttribute('opacity',1);stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake');S('← 404 Not Found · redirect lost with the page','#ff3d9a')}}
+  await sleep(1600)}}
+ function onS(){const r=story.getBoundingClientRect(),tot=story.offsetHeight-innerHeight,p=Math.min(Math.max(-r.top/tot,0),1);
+  bars.forEach((b,i)=>b.style.width=Math.min(Math.max((p*3-i)*100,0),100)+'%');setAct(Math.min(2,Math.floor(p*3)))}
+ addEventListener('scroll',onS,{passive:true});onS()}
+// ---------- LOOP LAB
+{const ids=['A','B','C','D','E'],pos={},R=420/2,cxy=[300,250];ids.forEach((k,i)=>{const a=-Math.PI/2+i/5*Math.PI*2;pos[k]=[cxy[0]+Math.cos(a)*175,cxy[1]+Math.sin(a)*175]});
+ let rules={},sel=null,busy=false;const E=$('#edges'),Nd=$('#nodes'),BP=$('#bp'),lv=$('#lv'),hopEl=$('#hops'),gh=$('#ghost');
+ const PRE={clean:{A:['C','Akamai']},chain:{A:['B','Akamai'],B:['C','AEM'],C:['D','Akamai']},self:{A:['A','Akamai']},hidden:{A:['B','Akamai'],B:['C','AEM'],C:['A','Akamai']},empty:{}};
+ const MSG={clean:'One rule, one hop. This is what good looks like.',chain:'A → B → C → D. It works, but every hop is wasted time. Fire it, then redraw A straight to D.',self:'A points at itself. Fire it and watch.',hidden:'The "hidden loop": someone asked for A → B. Looks harmless. Fire it.',empty:'Blank board. Click a page, then another, to draw your own rule.'};
+ function epath(s,t){const[a,b]=[pos[s],pos[t]];if(s===t){const[x,y]=a,dx=(x-300)/175,dy=(y-250)/175;const ox=x+dx*70,oy=y+dy*70;return`M${x+dx*34-dy*14} ${y+dy*34+dx*14} C${ox-dy*60} ${oy+dx*60} ${ox+dy*60} ${oy-dx*60} ${x+dx*34+dy*14} ${y+dy*34-dx*14}`}
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,off=rules[t]&&rules[t][0]===s?40:22;const mx=(a[0]+b[0])/2-uy*off,my=(a[1]+b[1])/2+ux*off;
+  return`M${a[0]+ux*34} ${a[1]+uy*34} Q${mx} ${my} ${b[0]-ux*38} ${b[1]-uy*38}`}
+ function cycleFrom(st){const seen=[st];let c=st;for(let k=0;k<10;k++){const r=rules[c];if(!r)return[];c=r[0];const i=seen.indexOf(c);if(i>-1)return seen.slice(i);seen.push(c)}return[]}
+ function draw(){E.innerHTML='';const cyc=cycleFrom('A');
+  for(const s in rules){const[t,l]=rules[s],bad=cyc.includes(s),col=bad?'#ff3d9a':l==='AEM'?'#3df2ff':'#ff9ad0';
+   const g=el('g',{class:'edge'},E);el('path',{d:epath(s,t),stroke:'transparent','stroke-width':22,fill:'none'},g);
+   const p=el('path',{d:epath(s,t),stroke:col,'stroke-width':bad?3.5:2.5,fill:'none','marker-end':'url(#ah)','stroke-dasharray':l==='AEM'?'0':'8 6',id:'e'+s},g);
+   if(bad)p.setAttribute('filter','url(#glow)');
+   const L=p.getTotalLength(),m=p.getPointAtLength(L/2);const lb=el('g',{},g);el('rect',{x:m.x-26,y:m.y-11,width:52,height:20,rx:10,fill:'#05060a',stroke:col},lb);const tx=el('text',{x:m.x,y:m.y+4,'text-anchor':'middle',fill:col,'font-size':11,'font-family':'JetBrains Mono'},lb);tx.textContent=l;
+   g.addEventListener('click',()=>{if(busy)return;delete rules[s];draw();lv.textContent=`Removed ${s} → ${t}.`});}
+  Nd.innerHTML='';for(const k of ids){const[x,y]=pos[k],g=el('g',{class:'node',transform:`translate(${x} ${y})`,tabindex:0,role:'button','aria-label':'Page '+k},Nd);
+   el('circle',{r:46,fill:'none',stroke:sel===k?'#fff':'transparent','stroke-dasharray':'4 5'},g);
+   el('circle',{class:'c',r:32,fill:k==='A'?'#14162a':'#0f111b',stroke:sel===k?'#fff':cyc.includes(k)?'#ff3d9a':'rgba(255,255,255,.25)','stroke-width':2},g);
+   const t=el('text',{y:8,'text-anchor':'middle',fill:'#f4f6ff','font-size':24,'font-weight':700},g);t.textContent=k;
+   const pick=()=>{if(busy)return;if(!sel){sel=k;lv.textContent=`Page ${k} selected. Now click the target page.`}else{rules[sel]=[k,$('#lay .on').dataset.v];lv.textContent=`New ${rules[sel][1]} rule: ${sel} → ${k}.`;sel=null;gh.setAttribute('opacity',0)}draw()};
+   g.addEventListener('click',pick);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}})}}
+ $('#bsvg').addEventListener('pointermove',e=>{if(!sel)return;const s=$('#bsvg'),pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(s.getScreenCTM().inverse());gh.setAttribute('d',`M${pos[sel][0]} ${pos[sel][1]} L${p.x} ${p.y}`);gh.setAttribute('opacity',.5)});
+ function load(p){rules=JSON.parse(JSON.stringify(PRE[p]));sel=null;hopEl.textContent=0;hopEl.style.color='';lv.textContent=MSG[p];lv.style.borderColor='';draw()}
+ $('#pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;$$('#pre .chip').forEach(x=>x.classList.toggle('on',x===b));load(b.dataset.p)});
+ $('#lay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$$('#lay .chip').forEach(x=>x.classList.toggle('on',x===b))});
+ async function move(path,col,dur){const L=path.getTotalLength(),d=el('circle',{r:9,fill:col,filter:'url(#glow)'},BP);const t0=performance.now();
+  await new Promise(r=>{const f=n=>{const t=Math.min((n-t0)/(RM?1:dur),1);const p=path.getPointAtLength(t*L);d.setAttribute('cx',p.x);d.setAttribute('cy',p.y);t<1?requestAnimationFrame(f):r()};requestAnimationFrame(f)});d.remove()}
+ function burst(k,col){const[x,y]=pos[k];const c=el('circle',{cx:x,cy:y,r:32,fill:'none',stroke:col,'stroke-width':3},BP);c.animate([{r:32,opacity:1},{r:90,opacity:0}],{duration:RM?1:700}).onfinish=()=>c.remove()}
+ $('#fireA').addEventListener('click',async()=>{if(busy)return;busy=true;sel=null;draw();let c='A',hops=0,visited=['A'],sp=700;hopEl.style.color='';lv.style.borderColor='';
+  while(rules[c]&&hops<20){const[t]=rules[c];await move($('#e'+c),hops>=5?'#ff3d9a':'#3df2ff',sp);hops++;hopEl.textContent=hops;burst(t,'#3df2ff');c=t;visited.push(t);sp=Math.max(140,sp*.8);if(hops>=4)hopEl.style.color='var(--mg)'}
+  if(hops>=20){$('#board').classList.add('shake');$('#err').classList.add('on');lv.textContent=`Loop: ${visited.slice(0,8).join(' → ')} … never ends. Remove one arrow in the red cycle.`;lv.style.borderColor='var(--mg)'}
+  else{burst(c,'#b6ff3d');burst(c,'#b6ff3d');hopEl.style.color=hops<=1?'var(--gr)':'var(--am)';
+   lv.textContent=hops===0?'A has no redirect, so Page A is served as-is.':hops===1?`Clean: A → ${c} in one hop. 200 OK.`:`Chain: ${visited.join(' → ')} — ${hops} hops. It works, but point A straight to ${c}.`;
+   lv.style.borderColor=hops<=1?'var(--gr)':'var(--am)'}
+  setTimeout(()=>$('#board').classList.remove('shake'),500);busy=false});
+ $('#errx').addEventListener('click',()=>$('#err').classList.remove('on'));
+ load('hidden')}
+// ---------- DUEL
+$$('.dcard').forEach(card=>{card.addEventListener('pointermove',e=>{if(RM)return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(900px) rotateY(${x*8}deg) rotateX(${-y*8}deg)`});
+ card.addEventListener('pointerleave',()=>card.style.transform='');
+ const c=card.dataset.c,addr=card.querySelector('.addr'),bd=card.querySelector('.bd'),ld=card.querySelector('.ld i'),btn=card.querySelector('.play-btn');
+ const line=(t,col)=>{const d=document.createElement('div');d.textContent=t;d.style.color=col||'';bd.appendChild(d)};
+ btn.addEventListener('click',async()=>{btn.disabled=true;bd.innerHTML='';addr.textContent='example.com/old-model.html';addr.style.color='';ld.style.transition='none';ld.style.width=0;await sleep(50);
+  ld.style.transition='width .9s';ld.style.width='60%';line('GET /old-model.html');await sleep(700);
+  line(c==='301'?'← 301 Moved Permanently':'← 302 Found',c==='301'?'#3df2ff':'#ffb23d');line('   Location: /new-model.html');await sleep(700);
+  ld.style.width='100%';addr.textContent='example.com/new-model.html';addr.style.color=c==='301'?'#3df2ff':'#ffb23d';await sleep(400);
+  line(c==='301'?'✓ old URL replaced for good':'✓ old URL will be used again later','#b6ff3d');btn.disabled=false;btn.textContent='↻ Replay '+c})});
+// ---------- LAUNCH
+{const CL=['Source URL is correct','Target URL is correct','Correct domain is used','Required fields are populated','No accidental duplicate rules','Source and target do not create a loop','Target URL itself is valid','Existing redirects have been considered'];
+ $('#cl').innerHTML=CL.map((t,i)=>`<button class="ci" aria-pressed="false" data-i="${i}"><span class="bx"></span><span>${t}</span></button>`).join('');
+ const sub=$('#sub');
+ $('#cl').addEventListener('click',e=>{const b=e.target.closest('.ci');if(!b)return;const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  const n=$$('.ci.on').length;$('#rg').style.strokeDashoffset=276.5*(1-n/CL.length);$('#rgt').textContent=n+'/'+CL.length;
+  const ok=n===CL.length;sub.disabled=!ok;sub.classList.toggle('ready',ok);sub.textContent=ok?'Raise the MSM request →':`${CL.length-n} checks left`});
+ sub.addEventListener('click',()=>{sub.textContent='✓ Ready — attach the template and validate live after activation';confetti()})}
+function confetti(){if(RM)return;const cv=$('#confetti'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const C=['#3df2ff','#ff3d9a','#b6ff3d','#ffb23d','#fff'];
+ const ps=Array.from({length:180},()=>({x:innerWidth/2,y:innerHeight*.7,vx:(Math.random()-.5)*18,vy:-Math.random()*18-6,r:Math.random()*6+3,c:C[Math.random()*5|0],a:Math.random()*6}));let f=0;
+ (function t(){cx.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}if(++f<160)requestAnimationFrame(t);else cx.clearRect(0,0,cv.width,cv.height)})()}
+// ---------- reveal, steps, bento glow, nav
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.rv').forEach(x=>io.observe(x));$$('.fstep').forEach((x,i)=>{x.style.transitionDelay=i*90+'ms';io.observe(x)});
+$$('.bt').forEach(b=>b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.setProperty('--mx',e.clientX-r.left+'px');b.style.setProperty('--my',e.clientY-r.top+'px')}));
+const secs=['top','story','lab','duel','launch','rules'].map(id=>document.getElementById(id));
+addEventListener('scroll',()=>{let cur=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)cur=i});$$('#nav a').forEach((a,i)=>a.classList.toggle('on',i===cur))},{passive:true});
+}</script></body></html>
