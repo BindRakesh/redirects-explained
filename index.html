@@ -144,7 +144,7 @@ footer{padding:14px 0;border-top:1px solid var(--line);color:var(--mut);font-siz
 <canvas id="net" aria-label="Interactive network: click to fire redirect packets"></canvas>
 <div id="fired">requests fired<b id="fc">0</b></div>
 <div class="in">
-<div class="pill"><i></i>KM Team onboarding · Redirects</div>
+<div class="pill"><i></i>Team onboarding · Redirects</div>
 <h1><span id="dec">Old URL.</span><br><span class="grad">New home.</span></h1>
 <p>Every glowing dot is a request being redirected. Click anywhere to fire your own — then scroll to see where redirects live, how they break, and how to keep them alive.</p>
 </div>
@@ -224,14 +224,14 @@ footer{padding:14px 0;border-top:1px solid var(--line);color:var(--mut);font-siz
 
 <section class="band" id="launch"><div class="wrap">
 <div class="head rv"><div><span class="eyebrow" style="color:var(--gr)">REQUESTING AN AKAMAI REDIRECT</span><h2>Six steps to<br><span class="grad">launch a rule.</span></h2></div>
-<p>You don't create production Akamai redirects yourself — they go through an MSM request with the current template <span class="mono" style="color:var(--cy)">Akamai_redirect_template_v3.1.xlsx</span>. Tick every check to unlock submit.</p></div>
+<p>You don't create production Akamai redirects yourself — they go through a change request with the current redirect request template attached. Tick every check to unlock submit.</p></div>
 <div class="launch">
 <div class="flow">
 <div class="fstep"><div><h4>Download the latest template</h4><p>Always the current approved version — never an old local copy.</p></div></div>
 <div class="fstep"><div><h4>Fill every redirect row</h4><p>Rule name · Match / Source URL · Redirect / Target URL · Status code (e.g. 301).</p></div></div>
 <div class="fstep"><div><h4>Review the validations</h4><p>Read every warning. Ignore one only if it's a known, accepted exception.</p></div></div>
 <div class="fstep"><div><h4>Check each redirect</h4><p>Run the checklist on the right for every row — including the whole path, as in the Loop Lab.</p></div></div>
-<div class="fstep"><div><h4>Raise the MSM request</h4><p>Attach the final, validated Excel file.</p></div></div>
+<div class="fstep"><div><h4>Raise the change request</h4><p>Attach the final, validated Excel file.</p></div></div>
 <div class="fstep"><div><h4>Validate live</h4><p>After activation, open the source URL and confirm the expected target loads. Implemented ≠ done.</p></div></div>
 <div class="fstep" style="border-color:rgba(61,242,255,.3)"><div><h4 style="color:var(--cy)">Doing it in AEM instead?</h4><p>Source page → Page Properties → Advanced → target → Save → <b>Publish</b> → test the live URL.</p></div></div>
 </div>
@@ -255,7 +255,7 @@ footer{padding:14px 0;border-top:1px solid var(--line);color:var(--mut);font-siz
 <div class="bt yes"><span class="ico">DO</span><h4>Use the latest template and review its validations.</h4></div>
 <div class="bt no w2"><span class="ico">DON'T</span><h4>Submit an Akamai request with incomplete or unreviewed Excel input, or deliberately build redirect chains.</h4></div>
 </div></div></section>
-<footer><div class="wrap"><span>KM Team · Redirects explained · Example URLs are illustrative</span><a href="https://github.com/bindrakesh" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.14 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>bindrakesh</a></div></footer>
+<footer><div class="wrap"><span>Redirects explained · Example URLs are illustrative</span><a href="https://github.com/bindrakesh" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.14 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>bindrakesh</a></div></footer>
 
 <script>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],NS='http://www.w3.org/2000/svg';
@@ -267,7 +267,7 @@ addEventListener('pointermove',e=>{document.body.style.setProperty('--x',e.clien
 // decrypt text
 (()=>{const d=$('#dec'),T=d.textContent,C='!<>-_\\/[]{}=+*^?#01';let f=0;const iv=setInterval(()=>{d.textContent=T.split('').map((c,i)=>i<f/3?c:c===' '?' ':C[Math.random()*C.length|0]).join('');if(++f>T.length*3)clearInterval(iv)},RM?1:40)})();
 // marquee
-const MQ=['301 Moved Permanently','AEM Page Properties','302 Found','Akamai edge','ERR_TOO_MANY_REDIRECTS','A → C, not A → B → C','MSM request','Validate live'];
+const MQ=['301 Moved Permanently','AEM Page Properties','302 Found','Akamai edge','ERR_TOO_MANY_REDIRECTS','A → C, not A → B → C','Change request','Validate live'];
 $('#mqi').innerHTML=[...MQ,...MQ].map(t=>`<span>${t}</span><span style="color:var(--mut)">✦</span>`).join('');
 // ---------- HERO network
 {const cv=$('#net'),cx=cv.getContext('2d');let W,H,dpr=Math.min(devicePixelRatio||1,2),pts=[],shots=[],fired=0;
@@ -372,7 +372,7 @@ $$('.dcard').forEach(card=>{card.addEventListener('pointermove',e=>{if(RM)return
  const sub=$('#sub');
  $('#cl').addEventListener('click',e=>{const b=e.target.closest('.ci');if(!b)return;const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
   const n=$$('.ci.on').length;$('#rg').style.strokeDashoffset=276.5*(1-n/CL.length);$('#rgt').textContent=n+'/'+CL.length;
-  const ok=n===CL.length;sub.disabled=!ok;sub.classList.toggle('ready',ok);sub.textContent=ok?'Raise the MSM request →':`${CL.length-n} checks left`});
+  const ok=n===CL.length;sub.disabled=!ok;sub.classList.toggle('ready',ok);sub.textContent=ok?'Raise the change request →':`${CL.length-n} checks left`});
  sub.addEventListener('click',()=>{sub.textContent='✓ Ready — attach the template and validate live after activation';confetti()})}
 function confetti(){if(RM)return;const cv=$('#confetti'),cx=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const C=['#3df2ff','#ff3d9a','#b6ff3d','#ffb23d','#fff'];
  const ps=Array.from({length:180},()=>({x:innerWidth/2,y:innerHeight*.7,vx:(Math.random()-.5)*18,vy:-Math.random()*18-6,r:Math.random()*6+3,c:C[Math.random()*5|0],a:Math.random()*6}));let f=0;
